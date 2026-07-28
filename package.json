@@ -1,0 +1,8 @@
+{
+  "name": "mo-cert-test",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@shopify/mini-oxygen": "^4.2.0"
+  }
+}
