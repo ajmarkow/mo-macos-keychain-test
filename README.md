@@ -2,15 +2,18 @@
 
 ## Context
 
-Merchants running the Recharge Hydrogen SDK in local dev see this error when the worker calls `https://admin.rechargeapps.com/`:
+A Shopify Hydrogen app that installs the Recharge storefront SDK (`@rechargeapps/storefront-client`) fails to call `https://admin.rechargeapps.com/` in local dev. The worker sees:
 
 ```
 internal error; reference = <id>
 ```
 
-The endpoint uses a certificate signed by `SSL.com TLS RSA Root CA 2022`. mini-oxygen's workerd runtime does not trust this root on macOS by default. Recharge's own docs recommend `NODE_EXTRA_CA_CERTS`, but that variable has no effect under `@shopify/mini-oxygen`. Other workarounds also circulate — install the root into the macOS keychain, run dev in a container, patch mini-oxygen. Not all of them work.
+Two facts explain the failure:
 
-This repository tests each option. Each fix has a runnable script and a recorded result. The section below is the finding.
+1. mini-oxygen's workerd runtime replaces internal errors, TLS failures included, with `internal error; reference = <id>`. The real cause never reaches the worker.
+2. The macOS certificate bundle at `/etc/ssl/cert.pem` often does not contain `SSL.com TLS RSA Root CA 2022`. That is the root that signs `admin.rechargeapps.com`. workerd on macOS reads only this file for trust roots by default.
+
+Workarounds that circulate — set `NODE_EXTRA_CA_CERTS`, add the root to the macOS keychain, run dev in a container — do not all work. This repository tests each one and records the finding.
 
 ## Result — resolved
 
