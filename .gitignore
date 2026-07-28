@@ -2,3 +2,5 @@ node_modules/
 package-lock.json
 .DS_Store
 *.log
+# Merchant-built bundle from the doc instructions; not for commit
+certs/
