@@ -1,5 +1,17 @@
 # macOS trust test for mini-oxygen
 
+## Context
+
+Merchants running the Recharge Hydrogen SDK in local dev see this error when the worker calls `https://admin.rechargeapps.com/`:
+
+```
+internal error; reference = <id>
+```
+
+The endpoint uses a certificate signed by `SSL.com TLS RSA Root CA 2022`. mini-oxygen's workerd runtime does not trust this root on macOS by default. Recharge's own docs recommend `NODE_EXTRA_CA_CERTS`, but that variable has no effect under `@shopify/mini-oxygen`. Other workarounds also circulate — install the root into the macOS keychain, run dev in a container, patch mini-oxygen. Not all of them work.
+
+This repository tests each option. Each fix has a runnable script and a recorded result. The section below is the finding.
+
 ## Result — resolved
 
 **The fix on macOS is `SSL_CERT_FILE`, not the keychain.**
